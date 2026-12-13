@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOOD OUTH • Zombie Survival</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f7f3ee;font:16px Arial,sans-serif;overflow:hidden}
+.bg,.shade{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s}
+.shade{opacity:1;background:linear-gradient(90deg,rgba(7,9,12,.91),rgba(9,10,13,.18)),linear-gradient(0deg,#08090cf7,transparent 65%)}
+main{position:absolute;inset:7vh 7vw;display:flex;flex-direction:column;justify-content:space-between}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header,small,.row{font:bold clamp(11px,1.2vw,18px) monospace;letter-spacing:.09em;text-transform:uppercase}
+b{color:#ff5555}header span{border:1px solid #e74545;padding:.5em .85em;color:#ff7979}
+h1{font:900 clamp(44px,10.5vw,230px)/.95 Impact,Arial,sans-serif;letter-spacing:-.032em;margin:.12em 0 .2em}h1 em{font-style:normal;color:#ed3838}
+small{border-left:4px solid #ed3838;padding-left:12px;letter-spacing:.28em}
+p{color:#dedbd6;font-size:clamp(14px,1.45vw,24px);line-height:1.4;margin:.5em 0;max-width:38em}
+.track{background:#ffffff29;height:5px;margin:16px 0;overflow:hidden}
+#bar{background:#ff3939;height:100%;width:23%;animation:scan 2.6s infinite ease-in-out}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(450%)}}
+#status,#file,#map{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#file{font:13px monospace;color:#aaa;min-height:16px}#pct{flex:none}
+@media(prefers-reduced-motion:reduce){.bg{transition:none}#bar{animation:none}}
+</style>
+<img class="bg" alt=""><img class="bg" alt=""><div class="shade"></div>
+<main><header><span>Бета-тест</span><div id="map">Garry’s Mod</div></header>
+<section><small>Zombie Survival</small><h1>BLOOD <em>OUTH</em></h1>
+<p>Режим в разработке. Если заметишь ошибку, расскажи о ней в нашем Discord.</p>
+<p>discord.gg/Jb2jKSdrg7</p></section>
+<footer><div class="row"><div id="status">Подключение к серверу</div><b id="pct">•••</b></div>
+<div class="track"><div id="bar"></div></div><div id="file"></div></footer></main>
+<script>
+var photos=['bg1.jpg','bg2.jpg','bg3.jpg','bg4.jpg','bg5.jpg','bg6.jpg'];
+var music=''; // Для музыки положи music.ogg рядом с index.html и укажи 'music.ogg' вместо пустых кавычек.
+var imgs=document.querySelectorAll('.bg'),active=1,last=-1,total=0,left=null;
+function el(id){return document.getElementById(id)}
+function change(){
+ var n=Math.floor(Math.random()*photos.length);
+ if(n===last)n=(n+1)%photos.length;
+ var next=1-active,img=imgs[next];
+ img.onload=function(){imgs[active].style.opacity=0;img.style.opacity=1;active=next;last=n};
+ img.src=photos[n];
+}
+change();setInterval(change,10000);
+if(music){var song=new Audio(music);song.volume=.22;song.loop=true;var play=song.play();if(play&&play.catch)play.catch(function(){})}
+function GameDetails(server,url,map){if(map)el('map').textContent=map}
+function DownloadingFile(name){el('status').textContent='Загрузка файлов';el('file').textContent=name||''}
+function SetStatusChanged(s){el('status').textContent=/workshop/i.test(s)?'Загрузка из Мастерской':/download/i.test(s)?'Загрузка файлов':/sending client info/i.test(s)?'Отправка данных игрока':/retrieving server info/i.test(s)?'Получение данных сервера':'Подключение к серверу';el('file').textContent=''}
+function progress(){if(total>0&&left!==null&&left>=0&&left<=total){var percent=Math.floor(100*(total-left)/total);el('bar').style.animation='none';el('bar').style.width=percent+'%';el('pct').textContent=percent+'% файлов'}else{el('bar').style.animation='';el('bar').style.width='';el('pct').textContent='•••'}}
+function SetFilesTotal(n){total=Number(n);progress()}
+function SetFilesNeeded(n){left=Number(n);progress()}
+</script></html>
